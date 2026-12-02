@@ -18,7 +18,7 @@
 
   <!-- Header -->
   <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h1 class="text-lg font-bold text-white flex items-center gap-2">
           <span>⚡ LESCO 3-Meter Monitor</span>
@@ -26,6 +26,9 @@
         <p id="cycleBanner" class="text-xs text-blue-400 font-medium">Loading cycle...</p>
       </div>
       <div class="flex items-center gap-2">
+        <button onclick="openBaselineModal()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-semibold text-white">
+          📌 Baselines
+        </button>
         <button onclick="syncWithCloud()" id="syncBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
           ↻ Sync
         </button>
@@ -62,33 +65,49 @@
       </div>
     </section>
 
-    <!-- Quick Log Reading Form -->
+    <!-- Single-Row Batch Entry Form (All 3 Meters in One Go) -->
     <section class="card p-4 md:p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Log New Meter Reading</h2>
-        <span class="text-xs text-slate-400">Auto-resets on 20th</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Log All 3 Meters in One Go</h2>
+          <p class="text-xs text-slate-400">Writes one row to Batch_Log + updates each meter's dedicated tab</p>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-700/60 px-3 py-1.5 rounded-lg cursor-pointer">
+          <input type="checkbox" id="inputIs20th" class="rounded accent-emerald-500" />
+          <span>Save as Official 20th Bill Baseline & Close Previous Month</span>
+        </label>
       </div>
-      <form onsubmit="handleAddReading(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Select Meter</label>
-          <select id="inputMeter" class="input-dark">
-            <option value="600">0911 453125 600 (Meter 600)</option>
-            <option value="601">0911 453125 601 (Meter 601)</option>
-            <option value="602">0911 453125 602 (Meter 602)</option>
-          </select>
+
+      <form onsubmit="handleBatchSubmit(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Meter ...600 (kWh)</label>
+            <input type="number" step="0.01" id="batch600" placeholder="Leave blank if skipped" class="input-dark" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Meter ...601 (kWh)</label>
+            <input type="number" step="0.01" id="batch601" placeholder="Leave blank if skipped" class="input-dark" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Meter ...602 (kWh)</label>
+            <input type="number" step="0.01" id="batch602" placeholder="Leave blank if skipped" class="input-dark" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Reading Value (kWh)</label>
-          <input type="number" step="0.01" id="inputReading" placeholder="e.g. 6725.5" required class="input-dark" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Date & Time</label>
-          <input type="datetime-local" id="inputDateTime" required class="input-dark" />
-        </div>
-        <div class="flex items-end">
-          <button type="submit" id="submitBtn" class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white transition">
-            + Save Reading
-          </button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Date & Time</label>
+            <input type="datetime-local" id="inputDateTime" onchange="autoCheck20th()" required class="input-dark" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Notes (Optional)</label>
+            <input type="text" id="inputNote" placeholder="e.g. Official bill / Weekly check" class="input-dark" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" id="submitBtn" class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white transition">
+              + Save Readings
+            </button>
+          </div>
         </div>
       </form>
     </section>
@@ -96,14 +115,17 @@
     <!-- 3-Meter Live Cards -->
     <section id="meterCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></section>
 
-    <!-- Navigation Tabs: Monthly Closing History vs. Raw Cycle Readings -->
+    <!-- Bottom Tabs: Monthly Closing History / Batch 3-Meter Log / Individual Readings -->
     <section class="card overflow-hidden">
       <div class="flex border-b border-slate-700">
-        <button id="tabHistoryBtn" onclick="switchBottomTab('history')" class="flex-1 py-3 text-sm font-semibold tab-active">
-          📅 Monthly Closing Units Log
+        <button id="tabHistoryBtn" onclick="switchBottomTab('history')" class="flex-1 py-3 text-xs sm:text-sm font-semibold tab-active">
+          📅 Monthly Closing Units
         </button>
-        <button id="tabReadingsBtn" onclick="switchBottomTab('readings')" class="flex-1 py-3 text-sm font-semibold tab-inactive">
-          📝 Recent Readings Log
+        <button id="tabBatchBtn" onclick="switchBottomTab('batch')" class="flex-1 py-3 text-xs sm:text-sm font-semibold tab-inactive">
+          📋 3-Meter Batch Log
+        </button>
+        <button id="tabReadingsBtn" onclick="switchBottomTab('readings')" class="flex-1 py-3 text-xs sm:text-sm font-semibold tab-inactive">
+          📝 All Readings
         </button>
       </div>
 
@@ -124,7 +146,24 @@
         </table>
       </div>
 
-      <!-- Recent Readings View -->
+      <!-- Batch 3-Meter Log View -->
+      <div id="batchPanel" class="p-4 overflow-x-auto hidden">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="text-xs uppercase text-slate-400 border-b border-slate-700">
+              <th class="py-2 pr-3">Date & Time</th>
+              <th class="py-2 px-3">Cycle</th>
+              <th class="py-2 px-3 text-right">Meter 600</th>
+              <th class="py-2 px-3 text-right">Meter 601</th>
+              <th class="py-2 px-3 text-right">Meter 602</th>
+              <th class="py-2 pl-3">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Individual Readings View -->
       <div id="readingsPanel" class="p-4 overflow-x-auto hidden">
         <div class="flex justify-between items-center mb-3">
           <select id="filterMeterSelect" onchange="renderAll()" class="input-dark max-w-[180px] text-xs py-1.5">
@@ -133,7 +172,7 @@
             <option value="601">Meter ...601 Only</option>
             <option value="602">Meter ...602 Only</option>
           </select>
-          <span class="text-xs text-slate-400">Showing latest 30 logs</span>
+          <span class="text-xs text-slate-400">Showing latest 40 logs</span>
         </div>
         <table class="w-full text-left text-sm">
           <thead>
@@ -152,11 +191,52 @@
 
   </main>
 
-  <!-- Settings & Baseline Modal -->
-  <div id="settingsModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
+  <!-- Manual Baseline Modal (Add / Backfill Any Month's 20th Readings) -->
+  <div id="baselineModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
     <div class="card max-w-md w-full p-5 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h3 class="font-bold text-white">App Settings & Manual Baseline</h3>
+        <h3 class="font-bold text-white">📌 Set / Backfill 20th Bill Baselines</h3>
+        <button onclick="toggleModal('baselineModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        Select the month of the <strong>20th bill reading</strong>. Saving will automatically calculate and archive the previous month's closing units and set these values as the starting baseline for the selected cycle.
+      </p>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Billing Cycle Start Month (20th)</label>
+        <input type="month" id="manualCycleMonth" class="input-dark text-sm" />
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Meter ...600</label>
+          <input type="number" step="0.01" id="manBase600" placeholder="e.g. 6633" class="input-dark text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Meter ...601</label>
+          <input type="number" step="0.01" id="manBase601" placeholder="e.g. 6288" class="input-dark text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Meter ...602</label>
+          <input type="number" step="0.01" id="manBase602" placeholder="e.g. 219" class="input-dark text-xs" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="toggleModal('baselineModal')" class="px-4 py-2 rounded-lg bg-slate-700 text-xs font-semibold">Cancel</button>
+        <button onclick="saveManualBaselines()" id="saveBaseBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">
+          Save Baselines & Archive Prev Month
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
+    <div class="card max-w-md w-full p-5 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h3 class="font-bold text-white">App Connection & Tariff Settings</h3>
         <button onclick="toggleModal('settingsModal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
@@ -179,33 +259,15 @@
         </div>
       </div>
 
-      <div class="border-t border-slate-700 pt-3">
-        <p class="text-xs font-semibold text-slate-300 mb-2">Override Active Cycle Baseline (20th)</p>
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="text-[11px] text-slate-400">Meter 600</label>
-            <input type="number" step="0.01" id="base600" class="input-dark text-xs" />
-          </div>
-          <div>
-            <label class="text-[11px] text-slate-400">Meter 601</label>
-            <input type="number" step="0.01" id="base601" class="input-dark text-xs" />
-          </div>
-          <div>
-            <label class="text-[11px] text-slate-400">Meter 602</label>
-            <input type="number" step="0.01" id="base602" class="input-dark text-xs" />
-          </div>
-        </div>
-      </div>
-
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="toggleModal('settingsModal')" class="px-4 py-2 rounded-lg bg-slate-700 text-xs font-semibold">Cancel</button>
-        <button onclick="saveSettingsAndBaselines()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">Save & Sync</button>
+        <button onclick="saveSettings()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">Save & Sync</button>
       </div>
     </div>
   </div>
 
   <!-- Bill Breakdown Modal -->
-  <div id="breakdownModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
+  <div id="breakdownModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
     <div class="card max-w-lg w-full p-5 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
         <h3 class="font-bold text-white">LESCO Projected Bill Breakdown (By 20th)</h3>
@@ -228,14 +290,22 @@
     isFiler: localStorage.getItem('lesco_is_filer') !== 'false',
     baselines: JSON.parse(localStorage.getItem('lesco_baselines') || '{"600":{"value":0,"date":""},"601":{"value":0,"date":""},"602":{"value":0,"date":""}}'),
     readings: JSON.parse(localStorage.getItem('lesco_readings') || '[]'),
-    history: JSON.parse(localStorage.getItem('lesco_history') || '[]')
+    history: JSON.parse(localStorage.getItem('lesco_history') || '[]'),
+    batchLogs: JSON.parse(localStorage.getItem('lesco_batch_logs') || '[]')
   };
 
-  // Set default datetime input to current local time
   function setNowInput() {
     const now = new Date();
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
     document.getElementById('inputDateTime').value = now.toISOString().slice(0, 16);
+    autoCheck20th();
+  }
+
+  function autoCheck20th() {
+    const dtVal = document.getElementById('inputDateTime').value;
+    if (!dtVal) return;
+    const day = new Date(dtVal).getDate();
+    document.getElementById('inputIs20th').checked = (day === 20);
   }
 
   function getActiveCycleBounds(refDate = new Date()) {
@@ -290,7 +360,7 @@
     const duty = 0.015 * energy;
     const taxable = energy + fixed + fc + fpa + duty;
     const gst = 0.18 * taxable;
-    const fees = 60; // Rs 35 PTV + Rs 25 Meter Rent
+    const fees = 60;
     const subtotal = taxable + gst + fees;
     const wht = (!state.isFiler && subtotal > 25000) ? 0.075 * subtotal : 0;
     const total = Math.round(subtotal + wht);
@@ -306,38 +376,56 @@
     const btn = document.getElementById('syncBtn');
     btn.textContent = 'Syncing...';
     try {
-      const url = `${state.scriptUrl}?action=getData&fpaRate=${state.fpaRate}&isFiler=${state.isFiler}`;
-      const res = await fetch(url);
+      const sep = state.scriptUrl.includes('?') ? '&' : '?';
+      const url = `${state.scriptUrl}${sep}action=getData&fpaRate=${state.fpaRate}&isFiler=${state.isFiler}&t=${Date.now()}`;
+      const res = await fetch(url, { redirect: 'follow' });
       const data = await res.json();
       if (data.status === 'ok') {
-        state.baselines = data.baselines;
-        state.readings = data.readings;
-        state.history = data.history;
+        state.baselines = data.baselines || state.baselines;
+        state.readings = Array.isArray(data.readings) ? data.readings : [];
+        state.history = Array.isArray(data.history) ? data.history : [];
+        state.batchLogs = Array.isArray(data.batchLogs) ? data.batchLogs : [];
         persistLocal();
         renderAll();
+        btn.textContent = '✓ Synced';
+        setTimeout(() => { btn.textContent = '↻ Sync'; }, 2000);
+      } else {
+        alert('Sync error: ' + (data.message || 'Unknown error'));
+        btn.textContent = '↻ Sync';
       }
     } catch (e) {
       console.error('Sync failed:', e);
-    } finally {
       btn.textContent = '↻ Sync';
     }
   }
 
-  async function handleAddReading(e) {
+  async function handleBatchSubmit(e) {
     e.preventDefault();
-    const meter = document.getElementById('inputMeter').value;
-    const reading = parseFloat(document.getElementById('inputReading').value);
+    const r600 = document.getElementById('batch600').value;
+    const r601 = document.getElementById('batch601').value;
+    const r602 = document.getElementById('batch602').value;
     const dtVal = document.getElementById('inputDateTime').value;
-    const timestamp = new Date(dtVal).getTime();
+    const note = document.getElementById('inputNote').value.trim();
+    const isOfficial20th = document.getElementById('inputIs20th').checked;
 
-    if (isNaN(reading) || isNaN(timestamp)) return;
+    if (!r600 && !r601 && !r602) {
+      alert('Enter at least one meter reading.');
+      return;
+    }
+
+    const timestamp = new Date(dtVal).getTime();
+    const readingsObj = { '600': r600, '601': r601, '602': r602 };
 
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.textContent = 'Saving...';
 
     // Optimistic local update
-    state.readings.push({ meter, timestamp, reading });
+    METER_IDS.forEach(m => {
+      if (readingsObj[m] !== '') {
+        state.readings.push({ meter: m, timestamp, reading: Number(readingsObj[m]) });
+      }
+    });
     persistLocal();
     renderAll();
 
@@ -345,11 +433,87 @@
       try {
         const res = await fetch(state.scriptUrl, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
           body: JSON.stringify({
-            action: 'addReading',
-            meter,
-            reading,
+            action: 'addBatchReadings',
+            readings: readingsObj,
             timestamp,
+            note,
+            isOfficial20th,
+            fpaRate: state.fpaRate,
+            isFiler: state.isFiler
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          state.baselines = data.baselines;
+          state.readings = data.readings;
+          state.history = data.history;
+          state.batchLogs = data.batchLogs || [];
+          persistLocal();
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Error saving batch:', err);
+      }
+    }
+
+    document.getElementById('batch600').value = '';
+    document.getElementById('batch601').value = '';
+    document.getElementById('batch602').value = '';
+    document.getElementById('inputNote').value = '';
+    setNowInput();
+    btn.disabled = false;
+    btn.textContent = '+ Save Readings';
+  }
+
+  function openBaselineModal() {
+    const { start } = getActiveCycleBounds();
+    const defaultMonth = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}`;
+    document.getElementById('manualCycleMonth').value = defaultMonth;
+    document.getElementById('manBase600').value = state.baselines['600']?.value || '';
+    document.getElementById('manBase601').value = state.baselines['601']?.value || '';
+    document.getElementById('manBase602').value = state.baselines['602']?.value || '';
+    toggleModal('baselineModal');
+  }
+
+  async function saveManualBaselines() {
+    const cycleMonth = document.getElementById('manualCycleMonth').value;
+    const b600 = document.getElementById('manBase600').value;
+    const b601 = document.getElementById('manBase601').value;
+    const b602 = document.getElementById('manBase602').value;
+
+    if (!cycleMonth) {
+      alert('Select the month for the 20th baseline.');
+      return;
+    }
+
+    const btn = document.getElementById('saveBaseBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    const cycleStartStr = `${cycleMonth}-20`;
+    const baselinesPayload = { '600': b600, '601': b601, '602': b602 };
+
+    METER_IDS.forEach(m => {
+      if (baselinesPayload[m] !== '') {
+        state.baselines[m] = { value: Number(baselinesPayload[m]), date: cycleStartStr };
+      }
+    });
+    persistLocal();
+    renderAll();
+
+    if (state.scriptUrl) {
+      try {
+        const res = await fetch(state.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: JSON.stringify({
+            action: 'setManualBaseline',
+            cycleMonth,
+            baselines: baselinesPayload,
             fpaRate: state.fpaRate,
             isFiler: state.isFiler
           })
@@ -363,14 +527,13 @@
           renderAll();
         }
       } catch (err) {
-        console.error('Error posting reading:', err);
+        console.error('Error setting baseline:', err);
       }
     }
 
-    document.getElementById('inputReading').value = '';
-    setNowInput();
     btn.disabled = false;
-    btn.textContent = '+ Save Reading';
+    btn.textContent = 'Save Baselines & Archive Prev Month';
+    toggleModal('baselineModal');
   }
 
   async function deleteReading(meter, timestamp) {
@@ -382,12 +545,14 @@
     if (state.scriptUrl) {
       await fetch(state.scriptUrl, {
         method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
         body: JSON.stringify({ action: 'deleteReading', meter, timestamp })
       });
     }
   }
 
-  async function saveSettingsAndBaselines() {
+  function saveSettings() {
     state.scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
     state.fpaRate = parseFloat(document.getElementById('cfgFpaRate').value) || 2.80;
     state.isFiler = document.getElementById('cfgIsFiler').value === 'true';
@@ -396,23 +561,6 @@
     localStorage.setItem('lesco_fpa_rate', state.fpaRate);
     localStorage.setItem('lesco_is_filer', state.isFiler);
 
-    const { start } = getActiveCycleBounds();
-    const startStr = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}-20`;
-
-    for (const m of METER_IDS) {
-      const val = parseFloat(document.getElementById(`base${m}`).value);
-      if (!isNaN(val) && val !== state.baselines[m]?.value) {
-        state.baselines[m] = { value: val, date: startStr };
-        if (state.scriptUrl) {
-          await fetch(state.scriptUrl, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'setBaseline', meter: m, baselineValue: val, baselineDate: startStr })
-          });
-        }
-      }
-    }
-
-    persistLocal();
     toggleModal('settingsModal');
     syncWithCloud();
   }
@@ -421,6 +569,7 @@
     localStorage.setItem('lesco_baselines', JSON.stringify(state.baselines));
     localStorage.setItem('lesco_readings', JSON.stringify(state.readings));
     localStorage.setItem('lesco_history', JSON.stringify(state.history));
+    localStorage.setItem('lesco_batch_logs', JSON.stringify(state.batchLogs));
   }
 
   function renderAll() {
@@ -442,7 +591,6 @@
       const baseObj = state.baselines[m] || { value: 0, date: '' };
       const baseVal = Number(baseObj.value) || 0;
 
-      // Filter readings belonging to active cycle (>= 20th)
       const cycleReadings = state.readings
         .filter(r => r.meter === m && r.timestamp >= cycle.start.getTime())
         .sort((a, b) => a.timestamp - b.timestamp);
@@ -480,7 +628,7 @@
 
           <div class="grid grid-cols-2 gap-2 bg-slate-900/60 p-2.5 rounded-lg text-xs">
             <div>
-              <span class="text-slate-400 block">20th Baseline</span>
+              <span class="text-slate-400 block">20th Baseline (${baseObj.date || 'Not set'})</span>
               <span class="font-semibold text-slate-200">${baseVal.toLocaleString()}</span>
             </div>
             <div class="text-right">
@@ -543,7 +691,7 @@
     // Render Monthly Closing Units History Table
     const histBody = document.getElementById('historyTableBody');
     if (state.history.length === 0) {
-      histBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">No closed months archived yet. When a reading crosses the 20th, the previous cycle closes here automatically.</td></tr>`;
+      histBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">No closed months archived yet. Use 📌 Baselines or log a 20th bill reading to archive past cycles.</td></tr>`;
     } else {
       histBody.innerHTML = state.history.map(h => `
         <tr class="hover:bg-slate-800/40">
@@ -557,16 +705,33 @@
       `).join('');
     }
 
-    // Render Recent Readings Table
+    // Render Batch Log Table
+    const batchBody = document.getElementById('batchTableBody');
+    if (state.batchLogs.length === 0) {
+      batchBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">No 3-meter batch entries yet.</td></tr>`;
+    } else {
+      batchBody.innerHTML = state.batchLogs.map(b => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2 pr-3 text-xs text-slate-300">${b.dateTime}</td>
+          <td class="py-2 px-3 text-xs text-slate-400">${b.cycle}</td>
+          <td class="py-2 px-3 text-right font-mono text-white">${b.m600 !== '' ? b.m600 : '—'}</td>
+          <td class="py-2 px-3 text-right font-mono text-white">${b.m601 !== '' ? b.m601 : '—'}</td>
+          <td class="py-2 px-3 text-right font-mono text-white">${b.m602 !== '' ? b.m602 : '—'}</td>
+          <td class="py-2 pl-3 text-xs text-slate-400">${b.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Render Individual Readings Table
     const filterM = document.getElementById('filterMeterSelect').value;
     const filteredReadings = state.readings
       .filter(r => filterM === 'ALL' || r.meter === filterM)
       .sort((a, b) => b.timestamp - a.timestamp)
-      .slice(0, 30);
+      .slice(0, 40);
 
     const readBody = document.getElementById('readingsTableBody');
     readBody.innerHTML = filteredReadings.map(r => {
-      const dtStr = new Date(r.timestamp).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const dtStr = new Date(r.timestamp).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
       const base = Number(state.baselines[r.meter]?.value || 0);
       const diff = (r.reading - base).toFixed(1);
       return `
@@ -584,11 +749,13 @@
   }
 
   function switchBottomTab(tab) {
-    const isHist = tab === 'history';
-    document.getElementById('historyPanel').classList.toggle('hidden', !isHist);
-    document.getElementById('readingsPanel').classList.toggle('hidden', isHist);
-    document.getElementById('tabHistoryBtn').className = `flex-1 py-3 text-sm font-semibold ${isHist ? 'tab-active' : 'tab-inactive'}`;
-    document.getElementById('tabReadingsBtn').className = `flex-1 py-3 text-sm font-semibold ${!isHist ? 'tab-active' : 'tab-inactive'}`;
+    document.getElementById('historyPanel').classList.toggle('hidden', tab !== 'history');
+    document.getElementById('batchPanel').classList.toggle('hidden', tab !== 'batch');
+    document.getElementById('readingsPanel').classList.toggle('hidden', tab !== 'readings');
+
+    document.getElementById('tabHistoryBtn').className = `flex-1 py-3 text-xs sm:text-sm font-semibold ${tab === 'history' ? 'tab-active' : 'tab-inactive'}`;
+    document.getElementById('tabBatchBtn').className = `flex-1 py-3 text-xs sm:text-sm font-semibold ${tab === 'batch' ? 'tab-active' : 'tab-inactive'}`;
+    document.getElementById('tabReadingsBtn').className = `flex-1 py-3 text-xs sm:text-sm font-semibold ${tab === 'readings' ? 'tab-active' : 'tab-inactive'}`;
   }
 
   function toggleModal(id) {
@@ -598,9 +765,6 @@
         document.getElementById('cfgScriptUrl').value = state.scriptUrl;
         document.getElementById('cfgFpaRate').value = state.fpaRate;
         document.getElementById('cfgIsFiler').value = String(state.isFiler);
-        METER_IDS.forEach(m => {
-          document.getElementById(`base${m}`).value = state.baselines[m]?.value ?? 0;
-        });
       }
       el.classList.remove('hidden');
       el.classList.add('flex');
@@ -610,7 +774,6 @@
     }
   }
 
-  // Init
   setNowInput();
   renderAll();
   syncWithCloud();
