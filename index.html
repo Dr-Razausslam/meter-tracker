@@ -3,727 +3,617 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart LESCO Intelligence Suite</title>
+  <title>LESCO 3-Meter Monitor & Bill Estimator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: #070c18;
-      --card: rgba(18, 28, 49, 0.75);
-      --card-inner: #0c1526;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
-      --text: #f8fafc;
-      --text-dim: #94a3b8;
-      --border: #1f3252;
-      --warn: #fbbf24;
-      --danger: #f87171;
-      --success: #34d399;
-      --purple: #c084fc;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: radial-gradient(circle at top, #13223f 0%, var(--bg) 100%); color: var(--text); padding: 14px; max-width: 760px; margin: 0 auto; line-height: 1.45; min-height: 100vh; }
-    
-    /* Header */
-    header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    h1 { font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .author-badge { font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
-    .status-badge { font-size: 0.7rem; padding: 4px 10px; border-radius: 999px; background: #0369a1; font-weight: 600; box-shadow: 0 0 10px var(--accent-glow); }
-
-    /* Glass Cards */
-    .card { background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
-    label { display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 6px; }
-    select, input, button { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-inner); color: var(--text); font-size: 0.92rem; margin-bottom: 10px; outline: none; transition: 0.2s; }
-    select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-    button { background: var(--accent); color: #031326; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
-    button:active { transform: scale(0.99); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-secondary { background: #19273f; color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: #223554; }
-    .btn-small { width: auto; padding: 5px 12px; font-size: 0.76rem; margin: 0; }
-
-    /* Aggregate Banner */
-    .agg-banner { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: linear-gradient(135deg, #10264b, #191e3d); border: 1px solid #2e4775; padding: 12px 16px; border-radius: 14px; margin-bottom: 12px; }
-    .agg-title { font-size: 0.72rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
-    .agg-val { font-size: 1.4rem; font-weight: 800; color: #fff; }
-
-    /* Multi-Meter Snapshot */
-    .multi-meter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .meter-chip { background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 10px; cursor: pointer; text-align: center; transition: 0.2s; }
-    .meter-chip.active { border-color: var(--accent); background: #14284b; box-shadow: 0 0 12px var(--accent-glow); }
-    .meter-chip-id { font-size: 0.72rem; font-weight: 700; color: var(--text-dim); }
-    .meter-chip-val { font-size: 1.15rem; font-weight: 800; margin: 2px 0; }
-    .meter-chip-status { font-size: 0.65rem; padding: 2px 6px; border-radius: 999px; display: inline-block; font-weight: 600; }
-
-    /* Stats Grid */
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-    .stat-box { background: var(--card-inner); padding: 12px 8px; border-radius: 12px; border: 1px solid var(--border); text-align: center; }
-    .stat-title { font-size: 0.68rem; color: var(--text-dim); font-weight: 600; }
-    .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
-
-    /* Slab Gauge */
-    .gauge-wrapper { margin: 14px 0 6px; }
-    .gauge-bar { height: 9px; border-radius: 999px; background: #0c1626; overflow: hidden; position: relative; border: 1px solid var(--border); }
-    .gauge-fill { height: 100%; width: 0%; transition: width 0.4s ease-in-out; border-radius: 999px; }
-    .gauge-labels { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-dim); margin-top: 4px; }
-
-    /* Billing Box */
-    .bill-card { background: linear-gradient(145deg, #0e203a, #132a4e); border: 1px solid #234475; }
-    .bill-hero { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .bill-amount-label { font-size: 0.72rem; color: var(--text-dim); }
-    .bill-amount { font-size: 1.7rem; font-weight: 800; color: #34d399; }
-    .bill-projected { font-size: 1rem; font-weight: 700; color: var(--warn); }
-    .bill-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; font-size: 0.76rem; color: var(--text-dim); }
-
-    /* AI Card */
-    .ai-card { background: linear-gradient(145deg, #181c38, #201a45); border: 1px solid #4a3375; }
-    .ai-header { color: #d8b4fe; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-    .ai-content { font-size: 0.82rem; color: #e9d5ff; line-height: 1.45; }
-
-    /* Ledger Table */
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.8rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--text-dim); font-weight: 600; font-size: 0.7rem; text-transform: uppercase; }
-    .actions-cell { display: flex; gap: 6px; }
-    .edit-btn { background: #0284c7; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 0.72rem; }
-    .del-btn { background: #b91c1c; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 0.72rem; }
-    
-    .badge-20th { background: #7e22ce; color: #f3e8ff; padding: 2px 6px; border-radius: 6px; font-size: 0.65rem; font-weight: 700; }
-    .collapsible-trigger { cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    footer { text-align: center; font-size: 0.74rem; color: var(--text-dim); margin: 24px 0 16px; }
-    footer strong { color: var(--accent); }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; }
+    .input-dark { background: #0f172a; border: 1px solid #475569; color: #f8fafc; border-radius: 8px; padding: 10px 12px; width: 100%; }
+    .input-dark:focus { outline: none; border-color: #3b82f6; }
+    .tab-active { background: #2563eb; color: #fff; }
+    .tab-inactive { background: #1e293b; color: #94a3b8; }
   </style>
 </head>
-<body>
+<body class="min-h-screen pb-16">
 
-  <header>
-    <div>
-      <h1>⚡ Smart Meter Suite</h1>
-      <div class="author-badge">Engineered for Dr. M Raza</div>
+  <!-- Header -->
+  <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold text-white flex items-center gap-2">
+          <span>⚡ LESCO 3-Meter Monitor</span>
+        </h1>
+        <p id="cycleBanner" class="text-xs text-blue-400 font-medium">Loading cycle...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="syncWithCloud()" id="syncBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+          ↻ Sync
+        </button>
+        <button onclick="toggleModal('settingsModal')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+          ⚙️ Settings
+        </button>
+      </div>
     </div>
-    <span id="syncStatus" class="status-badge">Connecting...</span>
   </header>
 
-  <!-- Combined Property Expense & Units -->
-  <div class="agg-banner">
-    <div>
-      <div class="agg-title">Total Active Property Units</div>
-      <div class="agg-val" id="aggUnits">0 u</div>
-    </div>
-    <div style="text-align:right;">
-      <div class="agg-title">Combined Forecast Expense</div>
-      <div class="agg-val" id="aggCost" style="color:var(--warn);">Rs 0</div>
-    </div>
-  </div>
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
 
-  <!-- Multi-Meter Switcher -->
-  <div class="multi-meter-grid">
-    <div class="meter-chip active" id="chip-600" onclick="selectMeter('600')">
-      <div class="meter-chip-id">METER 600</div>
-      <div class="meter-chip-val" id="chip-val-600">0 u</div>
-      <span class="meter-chip-status" id="chip-status-600" style="background:#78350f; color:#fde68a;">Unprotected</span>
-    </div>
-    <div class="meter-chip" id="chip-601" onclick="selectMeter('601')">
-      <div class="meter-chip-id">METER 601</div>
-      <div class="meter-chip-val" id="chip-val-601">0 u</div>
-      <span class="meter-chip-status" id="chip-status-601" style="background:#78350f; color:#fde68a;">Unprotected</span>
-    </div>
-    <div class="meter-chip" id="chip-602" onclick="selectMeter('602')">
-      <div class="meter-chip-id">METER 602</div>
-      <div class="meter-chip-val" id="chip-val-602">0 u</div>
-      <span class="meter-chip-status" id="chip-status-602" style="background:#064e3b; color:#a7f3d0;">Protected</span>
-    </div>
-  </div>
+    <!-- Top Combined KPI Strip -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="card p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Active Cycle Consumed</p>
+        <p id="kpiTotalUnits" class="text-2xl font-bold text-white mt-1">0 <span class="text-sm font-normal text-slate-400">kWh</span></p>
+        <p id="kpiDaysInfo" class="text-xs text-slate-400 mt-1">-- days elapsed</p>
+      </div>
+      <div class="card p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Current Bill (So Far)</p>
+        <p id="kpiCurrentBill" class="text-2xl font-bold text-emerald-400 mt-1">Rs. 0</p>
+        <p class="text-xs text-slate-400 mt-1">Incl. GST, FPA, FC & Duty</p>
+      </div>
+      <div class="card p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Projected Units (20th)</p>
+        <p id="kpiProjUnits" class="text-2xl font-bold text-amber-400 mt-1">0 <span class="text-sm font-normal text-slate-400">kWh</span></p>
+        <p id="kpiBurnRate" class="text-xs text-slate-400 mt-1">0.0 units/day</p>
+      </div>
+      <div class="card p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Projected Bill (20th)</p>
+        <p id="kpiProjBill" class="text-2xl font-bold text-rose-400 mt-1">Rs. 0</p>
+        <button onclick="toggleModal('breakdownModal')" class="text-xs text-blue-400 underline mt-1">View tax breakdown</button>
+      </div>
+    </section>
 
-  <!-- Active Meter Metrics -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <label id="activeMeterLabel" style="margin-bottom:0;">METER 600 METRICS</label>
-      <span id="tariffModeBadge" style="font-size:0.7rem; font-weight:700; color:var(--warn);">UNPROTECTED CATEGORY</span>
-    </div>
+    <!-- Quick Log Reading Form -->
+    <section class="card p-4 md:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Log New Meter Reading</h2>
+        <span class="text-xs text-slate-400">Auto-resets on 20th</span>
+      </div>
+      <form onsubmit="handleAddReading(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Select Meter</label>
+          <select id="inputMeter" class="input-dark">
+            <option value="600">0911 453125 600 (Meter 600)</option>
+            <option value="601">0911 453125 601 (Meter 601)</option>
+            <option value="602">0911 453125 602 (Meter 602)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Reading Value (kWh)</label>
+          <input type="number" step="0.01" id="inputReading" placeholder="e.g. 6725.5" required class="input-dark" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Date & Time</label>
+          <input type="datetime-local" id="inputDateTime" required class="input-dark" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" id="submitBtn" class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white transition">
+            + Save Reading
+          </button>
+        </div>
+      </form>
+    </section>
 
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-title">CYCLE CONSUMPTION</div>
-        <div class="stat-val" id="unitsUsed">0 u</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-title">DAILY BURN RATE</div>
-        <div class="stat-val" id="dailyAvg">0.0 u/d</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-title">CYCLE FORECAST (20TH)</div>
-        <div class="stat-val" id="projectedUnits">0 u</div>
-      </div>
-    </div>
+    <!-- 3-Meter Live Cards -->
+    <section id="meterCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></section>
 
-    <!-- Dynamic Slab Progress Bar -->
-    <div class="gauge-wrapper">
-      <div class="gauge-bar">
-        <div id="gaugeFill" class="gauge-fill" style="width: 0%; background: var(--success);"></div>
+    <!-- Navigation Tabs: Monthly Closing History vs. Raw Cycle Readings -->
+    <section class="card overflow-hidden">
+      <div class="flex border-b border-slate-700">
+        <button id="tabHistoryBtn" onclick="switchBottomTab('history')" class="flex-1 py-3 text-sm font-semibold tab-active">
+          📅 Monthly Closing Units Log
+        </button>
+        <button id="tabReadingsBtn" onclick="switchBottomTab('readings')" class="flex-1 py-3 text-sm font-semibold tab-inactive">
+          📝 Recent Readings Log
+        </button>
       </div>
-      <div class="gauge-labels">
-        <span>Cycle Baseline (20th)</span>
-        <span>200 (Protected Limit)</span>
-        <span>300+ Higher Slab</span>
-      </div>
-    </div>
-  </div>
 
-  <!-- Expected LESCO Bill -->
-  <div class="card bill-card">
-    <div class="bill-hero">
+      <!-- Monthly History View -->
+      <div id="historyPanel" class="p-4 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="text-xs uppercase text-slate-400 border-b border-slate-700">
+              <th class="py-2 pr-3">Billing Cycle</th>
+              <th class="py-2 px-3">Meter</th>
+              <th class="py-2 px-3 text-right">Start (20th)</th>
+              <th class="py-2 px-3 text-right">Closing (20th)</th>
+              <th class="py-2 px-3 text-right">Closing Units</th>
+              <th class="py-2 pl-3 text-right">Est. Bill (PKR)</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Recent Readings View -->
+      <div id="readingsPanel" class="p-4 overflow-x-auto hidden">
+        <div class="flex justify-between items-center mb-3">
+          <select id="filterMeterSelect" onchange="renderAll()" class="input-dark max-w-[180px] text-xs py-1.5">
+            <option value="ALL">All Meters (600, 601, 602)</option>
+            <option value="600">Meter ...600 Only</option>
+            <option value="601">Meter ...601 Only</option>
+            <option value="602">Meter ...602 Only</option>
+          </select>
+          <span class="text-xs text-slate-400">Showing latest 30 logs</span>
+        </div>
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="text-xs uppercase text-slate-400 border-b border-slate-700">
+              <th class="py-2 pr-3">Date & Time</th>
+              <th class="py-2 px-3">Meter</th>
+              <th class="py-2 px-3 text-right">Reading</th>
+              <th class="py-2 px-3 text-right">Since Baseline</th>
+              <th class="py-2 pl-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="readingsTableBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings & Baseline Modal -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
+    <div class="card max-w-md w-full p-5 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h3 class="font-bold text-white">App Settings & Manual Baseline</h3>
+        <button onclick="toggleModal('settingsModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
       <div>
-        <div class="bill-amount-label">RUNNING BILL (TO DATE)</div>
-        <div class="bill-amount" id="billCurrent">Rs 0</div>
+        <label class="block text-xs text-slate-400 mb-1">Google Apps Script Web App URL</label>
+        <input type="url" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="input-dark text-xs" />
       </div>
-      <div style="text-align:right;">
-        <div class="bill-amount-label">EXPECTED 20TH BILL</div>
-        <div class="bill-projected" id="billProjected">Rs 0</div>
-      </div>
-    </div>
-    <div class="bill-details">
-      <div>Base Energy: <span id="billBase">Rs 0</span></div>
-      <div>Financing Surcharge (FC): <span id="billFc">Rs 0</span></div>
-      <div>Elec Duty + PTV: <span id="billTax">Rs 0</span></div>
-      <div>Sales Tax + FPA Est: <span id="billGst">Rs 0</span></div>
-    </div>
-  </div>
 
-  <!-- AI Energy Advisor & Status Monitor -->
-  <div class="card ai-card">
-    <div class="ai-header">🧠 AI Slab Intelligence & Recovery Advisor</div>
-    <div class="ai-content" id="aiAdvice">Analyzing cycle metrics...</div>
-  </div>
-
-  <!-- Quick-Add All 3 Meters Drawer -->
-  <div class="card">
-    <div class="collapsible-trigger" onclick="toggleSection('batchAddSection')">
-      <label style="cursor:pointer; margin-bottom:0;">⚡ Multi-Meter Rapid Entry (Log All 3)</label>
-      <span style="font-size:0.8rem; color:var(--accent);" id="batchToggleIcon">▼</span>
-    </div>
-    <div id="batchAddSection" style="display:none; margin-top:12px;">
-      <label>Reading Timestamp (Shared)</label>
-      <input type="datetime-local" id="batchDate" />
-      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
+      <div class="grid grid-cols-2 gap-3">
         <div>
-          <label>Meter 600</label>
-          <input type="number" id="batch600" placeholder="e.g. 14220" />
+          <label class="block text-xs text-slate-400 mb-1">FPA + QTA Rate (Rs/Unit)</label>
+          <input type="number" step="0.1" id="cfgFpaRate" class="input-dark text-sm" />
         </div>
         <div>
-          <label>Meter 601</label>
-          <input type="number" id="batch601" placeholder="e.g. 15110" />
-        </div>
-        <div>
-          <label>Meter 602</label>
-          <input type="number" id="batch602" placeholder="e.g. 12900" />
-        </div>
-      </div>
-      <button onclick="submitBatchReadings()">Sync All 3 to Cloud</button>
-    </div>
-  </div>
-
-  <!-- Log Individual Reading Form -->
-  <div class="card">
-    <label id="formModeLabel">Log Meter Reading</label>
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-      <div>
-        <label>Reading Date & Time</label>
-        <input type="datetime-local" id="readingDate" />
-      </div>
-      <div>
-        <label>Current Reading (kWh)</label>
-        <input type="number" id="readingValue" placeholder="e.g. 14380" />
-      </div>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button id="saveBtn" onclick="submitReading()">Save to Cloud</button>
-      <button id="cancelEditBtn" class="btn-secondary" style="display:none;" onclick="cancelEdit()">Cancel</button>
-    </div>
-  </div>
-
-  <!-- Monthly Archives Ledger -->
-  <div class="card">
-    <div class="collapsible-trigger" onclick="toggleSection('archiveSection')">
-      <label style="cursor:pointer; margin-bottom:0;">📁 Monthly Historical Archives (20th to 20th)</label>
-      <span style="font-size:0.8rem; color:var(--accent);" id="archiveToggleIcon">▼</span>
-    </div>
-    <div id="archiveSection" style="display:none; margin-top:10px;">
-      <table>
-        <thead>
-          <tr>
-            <th>Billing Period</th>
-            <th>Units</th>
-            <th>Slab</th>
-            <th>Billed Est.</th>
-          </tr>
-        </thead>
-        <tbody id="archiveBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Current Cycle Timeline Table -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <label style="margin-bottom:0;">Current Cycle Reading Timeline</label>
-      <button class="btn-secondary btn-small" onclick="fetchCloudData()">↻ Refresh</button>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Date & Time</th>
-          <th>Reading</th>
-          <th>Delta</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="historyBody"></tbody>
-    </table>
-  </div>
-
-  <!-- Manual Baseline Fallback (Collapsible) -->
-  <div class="card">
-    <div class="collapsible-trigger" onclick="toggleSection('baselineSection')">
-      <label style="cursor:pointer; margin-bottom:0;">⚙️ Custom Baseline Override (Anchor Setting)</label>
-      <span style="font-size:0.8rem; color:var(--accent);" id="baselineToggleIcon">▼</span>
-    </div>
-    <div id="baselineSection" style="display:none; margin-top:12px;">
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-        <div>
-          <label>20th Baseline Value</label>
-          <input type="number" id="manualBaseVal" placeholder="e.g. 14100" />
-        </div>
-        <div>
-          <label>Cycle 20th Date</label>
-          <input type="date" id="manualBaseDate" />
+          <label class="block text-xs text-slate-400 mb-1">Tax Filer Status</label>
+          <select id="cfgIsFiler" class="input-dark text-sm">
+            <option value="true">Active Filer (0% WHT)</option>
+            <option value="false">Non-Filer (7.5% > 25k)</option>
+          </select>
         </div>
       </div>
-      <button class="btn-secondary" onclick="saveManualBaseline()">Set Permanent Baseline</button>
+
+      <div class="border-t border-slate-700 pt-3">
+        <p class="text-xs font-semibold text-slate-300 mb-2">Override Active Cycle Baseline (20th)</p>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Meter 600</label>
+            <input type="number" step="0.01" id="base600" class="input-dark text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Meter 601</label>
+            <input type="number" step="0.01" id="base601" class="input-dark text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Meter 602</label>
+            <input type="number" step="0.01" id="base602" class="input-dark text-xs" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="toggleModal('settingsModal')" class="px-4 py-2 rounded-lg bg-slate-700 text-xs font-semibold">Cancel</button>
+        <button onclick="saveSettingsAndBaselines()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">Save & Sync</button>
+      </div>
     </div>
   </div>
 
-  <footer>
-    Designed & Engineered for <strong>Dr. M Raza</strong> • Sub-Second Cloud Synchronization
-  </footer>
+  <!-- Bill Breakdown Modal -->
+  <div id="breakdownModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
+    <div class="card max-w-lg w-full p-5 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h3 class="font-bold text-white">LESCO Projected Bill Breakdown (By 20th)</h3>
+        <button onclick="toggleModal('breakdownModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="breakdownContent" class="space-y-3 text-xs"></div>
+      <div class="flex justify-end">
+        <button onclick="toggleModal('breakdownModal')" class="px-4 py-2 rounded-lg bg-blue-600 text-xs font-semibold text-white">Close</button>
+      </div>
+    </div>
+  </div>
 
-  <script>
-    const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbx9Zi4DjbC5eIZTkHItFFskzc9Gabdef2bgbR3uD-FMRqQDfNMCzaIsQB0tRR9F6X3JoA/exec";
-    
-    let activeMeter = "600";
-    let cloudStore = {
-      readings: { "600": [], "601": [], "602": [] },
-      baselines: { "600": [], "601": [], "602": [] }
-    };
-    
-    let editMode = false;
-    let originalTimestampToEdit = null;
+<script>
+  const METER_IDS = ['600', '601', '602'];
+  const FULL_IDS = { '600': '0911 453125 600', '601': '0911 453125 601', '602': '0911 453125 602' };
 
-    function selectMeter(m) {
-      activeMeter = m;
-      document.querySelectorAll(".meter-chip").forEach(c => c.classList.remove("active"));
-      document.getElementById("chip-" + m).classList.add("active");
-      document.getElementById("activeMeterLabel").innerText = `METER ${m} METRICS`;
-      cancelEdit();
-      renderApp();
+  let state = {
+    scriptUrl: localStorage.getItem('lesco_script_url') || '',
+    fpaRate: parseFloat(localStorage.getItem('lesco_fpa_rate') || '2.80'),
+    isFiler: localStorage.getItem('lesco_is_filer') !== 'false',
+    baselines: JSON.parse(localStorage.getItem('lesco_baselines') || '{"600":{"value":0,"date":""},"601":{"value":0,"date":""},"602":{"value":0,"date":""}}'),
+    readings: JSON.parse(localStorage.getItem('lesco_readings') || '[]'),
+    history: JSON.parse(localStorage.getItem('lesco_history') || '[]')
+  };
+
+  // Set default datetime input to current local time
+  function setNowInput() {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('inputDateTime').value = now.toISOString().slice(0, 16);
+  }
+
+  function getActiveCycleBounds(refDate = new Date()) {
+    const y = refDate.getFullYear();
+    const m = refDate.getMonth();
+    const d = refDate.getDate();
+
+    let start = d >= 20 ? new Date(y, m, 20, 0, 0, 0) : new Date(y, m - 1, 20, 0, 0, 0);
+    let end = new Date(start.getFullYear(), start.getMonth() + 1, 20, 0, 0, 0);
+
+    const totalDays = Math.round((end - start) / 86400000);
+    const elapsedDays = Math.max(1, Math.min(totalDays, (refDate - start) / 86400000));
+    const remainingDays = Math.max(0, totalDays - elapsedDays);
+
+    return { start, end, totalDays, elapsedDays, remainingDays };
+  }
+
+  function calculateDetailedBill(units) {
+    if (!units || units <= 0) {
+      return { units: 0, tier: 'None', energy: 0, fixed: 0, fc: 0, fpa: 0, duty: 0, gst: 0, fees: 0, wht: 0, total: 0 };
     }
 
-    function toggleSection(id) {
-      const el = document.getElementById(id);
-      const isClosed = (el.style.display === "none");
-      el.style.display = isClosed ? "block" : "none";
-      const icon = document.getElementById(id.replace("Section", "ToggleIcon"));
-      if (icon) icon.innerText = isClosed ? "▲" : "▼";
+    let energy = 0;
+    let fixed = 0;
+    let tier = 'Protected (≤200)';
+
+    if (units <= 200) {
+      energy = units <= 100 ? units * 11.69 : (100 * 11.69) + ((units - 100) * 14.16);
+      fixed = 0;
+    } else {
+      tier = 'Unprotected (>200)';
+      let rem = units;
+      const slabs = [
+        [100, 23.59], [100, 30.07], [100, 34.26], [100, 39.15],
+        [100, 41.36], [100, 42.78], [100, 43.92], [Infinity, 48.84]
+      ];
+      for (const [cap, rate] of slabs) {
+        const take = Math.min(rem, cap);
+        energy += take * rate;
+        rem -= take;
+        if (rem <= 0) break;
+      }
+      if (units <= 300) fixed = 200;
+      else if (units <= 400) fixed = 400;
+      else if (units <= 500) fixed = 600;
+      else if (units <= 600) fixed = 800;
+      else fixed = 1000;
     }
 
-    function setSyncStatus(msg, color) {
-      const el = document.getElementById("syncStatus");
-      el.innerText = msg;
-      el.style.background = color;
-    }
+    const fc = units * 3.23;
+    const fpa = units * state.fpaRate;
+    const duty = 0.015 * energy;
+    const taxable = energy + fixed + fc + fpa + duty;
+    const gst = 0.18 * taxable;
+    const fees = 60; // Rs 35 PTV + Rs 25 Meter Rent
+    const subtotal = taxable + gst + fees;
+    const wht = (!state.isFiler && subtotal > 25000) ? 0.075 * subtotal : 0;
+    const total = Math.round(subtotal + wht);
 
-    function initDate() {
-      const now = new Date();
-      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-      const iso = now.toISOString().slice(0, 16);
-      document.getElementById("readingDate").value = iso;
-      document.getElementById("batchDate").value = iso;
-    }
+    return { units, tier, energy, fixed, fc, fpa, duty, gst, fees, wht, total };
+  }
 
-    // High-speed fetch
-    async function fetchCloudData() {
-      setSyncStatus("Syncing...", "#d97706");
+  async function syncWithCloud() {
+    if (!state.scriptUrl) {
+      renderAll();
+      return;
+    }
+    const btn = document.getElementById('syncBtn');
+    btn.textContent = 'Syncing...';
+    try {
+      const url = `${state.scriptUrl}?action=getData&fpaRate=${state.fpaRate}&isFiler=${state.isFiler}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status === 'ok') {
+        state.baselines = data.baselines;
+        state.readings = data.readings;
+        state.history = data.history;
+        persistLocal();
+        renderAll();
+      }
+    } catch (e) {
+      console.error('Sync failed:', e);
+    } finally {
+      btn.textContent = '↻ Sync';
+    }
+  }
+
+  async function handleAddReading(e) {
+    e.preventDefault();
+    const meter = document.getElementById('inputMeter').value;
+    const reading = parseFloat(document.getElementById('inputReading').value);
+    const dtVal = document.getElementById('inputDateTime').value;
+    const timestamp = new Date(dtVal).getTime();
+
+    if (isNaN(reading) || isNaN(timestamp)) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    // Optimistic local update
+    state.readings.push({ meter, timestamp, reading });
+    persistLocal();
+    renderAll();
+
+    if (state.scriptUrl) {
       try {
-        const res = await fetch(CLOUD_API_URL);
-        cloudStore = await res.json();
-        setSyncStatus("Cloud Synced", "#059669");
-        renderApp();
-      } catch (err) {
-        setSyncStatus("Offline Cache", "#dc2626");
-      }
-    }
-
-    // Optimistic background sync
-    async function submitReading() {
-      const dateVal = document.getElementById("readingDate").value;
-      const readingVal = parseFloat(document.getElementById("readingValue").value);
-
-      if (!dateVal || isNaN(readingVal)) {
-        alert("Please enter a valid reading and date.");
-        return;
-      }
-
-      const targetTimestamp = new Date(dateVal).getTime();
-      const entry = { meter: activeMeter, timestamp: targetTimestamp, val: readingVal };
-
-      // Optimistic update
-      if (editMode && originalTimestampToEdit) {
-        cloudStore.readings[activeMeter] = cloudStore.readings[activeMeter].filter(r => r.timestamp !== originalTimestampToEdit);
-      }
-      cloudStore.readings[activeMeter] = cloudStore.readings[activeMeter].filter(r => r.timestamp !== targetTimestamp);
-      cloudStore.readings[activeMeter].push({ timestamp: targetTimestamp, val: readingVal });
-
-      const d = new Date(targetTimestamp);
-      if (d.getDate() === 20) {
-        const dateKey = `${d.getFullYear()}-${("0" + (d.getMonth() + 1)).slice(-2)}-20`;
-        cloudStore.baselines[activeMeter] = (cloudStore.baselines[activeMeter] || []).filter(b => b.dateKey !== dateKey);
-        cloudStore.baselines[activeMeter].push({ dateKey: dateKey, timestamp: targetTimestamp, val: readingVal });
-      }
-
-      renderApp();
-      cancelEdit();
-
-      // Cloud dispatch
-      try {
-        await fetch(CLOUD_API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "addBatch", entries: [entry] })
+        const res = await fetch(state.scriptUrl, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'addReading',
+            meter,
+            reading,
+            timestamp,
+            fpaRate: state.fpaRate,
+            isFiler: state.isFiler
+          })
         });
-        setSyncStatus("Cloud Synced", "#059669");
-      } catch (e) {
-        setSyncStatus("Saved Locally", "#d97706");
-      }
-    }
-
-    async function submitBatchReadings() {
-      const dateVal = document.getElementById("batchDate").value;
-      const r600 = parseFloat(document.getElementById("batch600").value);
-      const r601 = parseFloat(document.getElementById("batch601").value);
-      const r602 = parseFloat(document.getElementById("batch602").value);
-
-      if (!dateVal) {
-        alert("Select date and time.");
-        return;
-      }
-
-      const ts = new Date(dateVal).getTime();
-      const entries = [];
-
-      if (!isNaN(r600)) entries.push({ meter: "600", timestamp: ts, val: r600 });
-      if (!isNaN(r601)) entries.push({ meter: "601", timestamp: ts, val: r601 });
-      if (!isNaN(r602)) entries.push({ meter: "602", timestamp: ts, val: r602 });
-
-      if (entries.length === 0) {
-        alert("Enter at least one meter reading.");
-        return;
-      }
-
-      // Optimistic save
-      entries.forEach(e => {
-        cloudStore.readings[e.meter] = (cloudStore.readings[e.meter] || []).filter(r => r.timestamp !== ts);
-        cloudStore.readings[e.meter].push({ timestamp: ts, val: e.val });
-      });
-
-      renderApp();
-      toggleSection("batchAddSection");
-      document.getElementById("batch600").value = "";
-      document.getElementById("batch601").value = "";
-      document.getElementById("batch602").value = "";
-
-      try {
-        await fetch(CLOUD_API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "addBatch", entries: entries })
-        });
-        setSyncStatus("Cloud Synced", "#059669");
+        const data = await res.json();
+        if (data.status === 'ok') {
+          state.baselines = data.baselines;
+          state.readings = data.readings;
+          state.history = data.history;
+          persistLocal();
+          renderAll();
+        }
       } catch (err) {
-        setSyncStatus("Saved Locally", "#d97706");
+        console.error('Error posting reading:', err);
       }
     }
 
-    async function saveManualBaseline() {
-      const val = parseFloat(document.getElementById("manualBaseVal").value);
-      const date = document.getElementById("manualBaseDate").value;
+    document.getElementById('inputReading').value = '';
+    setNowInput();
+    btn.disabled = false;
+    btn.textContent = '+ Save Reading';
+  }
 
-      if (isNaN(val) || !date) {
-        alert("Enter both baseline reading and cycle date.");
-        return;
-      }
+  async function deleteReading(meter, timestamp) {
+    if (!confirm(`Delete reading for Meter ${meter}?`)) return;
+    state.readings = state.readings.filter(r => !(r.meter === meter && r.timestamp === timestamp));
+    persistLocal();
+    renderAll();
 
-      const payload = { action: "setManualBaseline", meter: activeMeter, val: val, dateKey: date };
-      
-      // Optimistic save
-      cloudStore.baselines[activeMeter] = (cloudStore.baselines[activeMeter] || []).filter(b => b.dateKey !== date);
-      cloudStore.baselines[activeMeter].push({ dateKey: date, timestamp: new Date(date).getTime(), val: val });
-      renderApp();
-
-      await fetch(CLOUD_API_URL, { method: "POST", body: JSON.stringify(payload) });
-      alert("Baseline permanently recorded.");
-    }
-
-    function startEdit(timestamp, val) {
-      editMode = true;
-      originalTimestampToEdit = timestamp;
-      document.getElementById("formModeLabel").innerText = "✏️ Edit Reading";
-      document.getElementById("readingValue").value = val;
-
-      const d = new Date(timestamp);
-      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-      document.getElementById("readingDate").value = d.toISOString().slice(0, 16);
-
-      document.getElementById("saveBtn").innerText = "Update Reading";
-      document.getElementById("cancelEditBtn").style.display = "block";
-      window.scrollTo({ top: 380, behavior: "smooth" });
-    }
-
-    function cancelEdit() {
-      editMode = false;
-      originalTimestampToEdit = null;
-      document.getElementById("formModeLabel").innerText = "Log Meter Reading";
-      document.getElementById("readingValue").value = "";
-      document.getElementById("saveBtn").innerText = "Save to Cloud";
-      document.getElementById("cancelEditBtn").style.display = "none";
-      initDate();
-    }
-
-    async function deleteEntry(timestamp) {
-      if (!confirm("Delete this entry?")) return;
-      
-      // Optimistic delete
-      cloudStore.readings[activeMeter] = cloudStore.readings[activeMeter].filter(r => r.timestamp !== timestamp);
-      renderApp();
-
-      await fetch(CLOUD_API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "delete", meter: activeMeter, timestamp: timestamp })
+    if (state.scriptUrl) {
+      await fetch(state.scriptUrl, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteReading', meter, timestamp })
       });
     }
+  }
 
-    // Precise LESCO Domestic Tariff Calculator
-    function calculateLescoBill(units, isProtected) {
-      if (units <= 0) return { total: 0, base: 0, fc: 0, tax: 0, gst: 0 };
+  async function saveSettingsAndBaselines() {
+    state.scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
+    state.fpaRate = parseFloat(document.getElementById('cfgFpaRate').value) || 2.80;
+    state.isFiler = document.getElementById('cfgIsFiler').value === 'true';
 
-      let baseEnergy = 0;
-      if (isProtected) {
-        if (units <= 100) baseEnergy = units * 7.74;
-        else baseEnergy = (100 * 7.74) + ((units - 100) * 14.16);
-      } else {
-        if (units <= 100) baseEnergy = units * 23.59;
-        else if (units <= 200) baseEnergy = (100 * 23.59) + ((units - 100) * 30.07);
-        else if (units <= 300) baseEnergy = (100 * 23.59) + (100 * 30.07) + ((units - 200) * 34.26);
-        else if (units <= 700) baseEnergy = (100 * 23.59) + (100 * 30.07) + (100 * 34.26) + ((units - 300) * 39.15);
-        else baseEnergy = (100 * 23.59) + (100 * 30.07) + (100 * 34.26) + (400 * 39.15) + ((units - 700) * 48.84);
+    localStorage.setItem('lesco_script_url', state.scriptUrl);
+    localStorage.setItem('lesco_fpa_rate', state.fpaRate);
+    localStorage.setItem('lesco_is_filer', state.isFiler);
+
+    const { start } = getActiveCycleBounds();
+    const startStr = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}-20`;
+
+    for (const m of METER_IDS) {
+      const val = parseFloat(document.getElementById(`base${m}`).value);
+      if (!isNaN(val) && val !== state.baselines[m]?.value) {
+        state.baselines[m] = { value: val, date: startStr };
+        if (state.scriptUrl) {
+          await fetch(state.scriptUrl, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'setBaseline', meter: m, baselineValue: val, baselineDate: startStr })
+          });
+        }
       }
-
-      const fcSurcharge = units * 3.23;
-      const electricityDuty = baseEnergy * 0.015;
-      const ptvFee = 35.0;
-      let salesTax = 0;
-      if (!isProtected || units > 200) salesTax = (baseEnergy + fcSurcharge) * 0.18;
-      const fpaBuffer = units * 2.50;
-
-      const total = baseEnergy + fcSurcharge + electricityDuty + ptvFee + salesTax + fpaBuffer;
-      return {
-        total: Math.round(total),
-        base: Math.round(baseEnergy),
-        fc: Math.round(fcSurcharge),
-        tax: Math.round(electricityDuty + ptvFee),
-        gst: Math.round(salesTax + fpaBuffer)
-      };
     }
 
-    function renderApp() {
-      const isProtected = (activeMeter === "602");
-      document.getElementById("tariffModeBadge").innerText = isProtected ? "PROTECTED CATEGORY" : "UNPROTECTED CATEGORY";
-      document.getElementById("tariffModeBadge").style.color = isProtected ? "var(--success)" : "var(--warn)";
+    persistLocal();
+    toggleModal('settingsModal');
+    syncWithCloud();
+  }
 
-      let aggUnits = 0;
-      let aggCost = 0;
+  function persistLocal() {
+    localStorage.setItem('lesco_baselines', JSON.stringify(state.baselines));
+    localStorage.setItem('lesco_readings', JSON.stringify(state.readings));
+    localStorage.setItem('lesco_history', JSON.stringify(state.history));
+  }
 
-      // Multi-meter chips and aggregated totals
-      ["600", "601", "602"].forEach(m => {
-        const allR = (cloudStore.readings[m] || []).slice().sort((a,b) => a.timestamp - b.timestamp);
-        const baselines = (cloudStore.baselines[m] || []).slice().sort((a,b) => a.timestamp - b.timestamp);
-        
-        let latestBase = baselines.length > 0 ? baselines[baselines.length - 1] : null;
-        let units = 0;
+  function renderAll() {
+    const cycle = getActiveCycleBounds();
+    const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    document.getElementById('cycleBanner').textContent =
+      `Active Cycle: ${fmt(cycle.start)} → ${fmt(cycle.end)} (${Math.ceil(cycle.remainingDays)} days left)`;
 
-        if (allR.length > 0) {
-          const latestR = allR[allR.length - 1];
-          if (latestBase && latestR.timestamp >= latestBase.timestamp) {
-            units = Math.max(0, latestR.val - latestBase.val);
-          } else if (allR.length >= 2) {
-            units = Math.max(0, latestR.val - allR[0].val);
-          }
-        }
+    let totalConsumed = 0;
+    let totalCurrentBill = 0;
+    let totalProjUnits = 0;
+    let totalProjBill = 0;
+    let breakdownHtml = '';
 
-        document.getElementById(`chip-val-${m}`).innerText = `${units.toFixed(0)} u`;
-        aggUnits += units;
-        const b = calculateLescoBill(units, m === "602");
-        aggCost += b.total;
-      });
+    const cardsContainer = document.getElementById('meterCardsGrid');
+    cardsContainer.innerHTML = '';
 
-      document.getElementById("aggUnits").innerText = `${aggUnits.toFixed(0)} u`;
-      document.getElementById("aggCost").innerText = `Rs ${aggCost.toLocaleString()}`;
+    METER_IDS.forEach(m => {
+      const baseObj = state.baselines[m] || { value: 0, date: '' };
+      const baseVal = Number(baseObj.value) || 0;
 
-      // Active meter baseline calculations
-      const baselines = (cloudStore.baselines[activeMeter] || []).slice().sort((a,b) => a.timestamp - b.timestamp);
-      const readings = (cloudStore.readings[activeMeter] || []).slice().sort((a,b) => a.timestamp - b.timestamp);
-      
-      const activeBaseline = baselines.length > 0 ? baselines[baselines.length - 1] : null;
+      // Filter readings belonging to active cycle (>= 20th)
+      const cycleReadings = state.readings
+        .filter(r => r.meter === m && r.timestamp >= cycle.start.getTime())
+        .sort((a, b) => a.timestamp - b.timestamp);
 
-      // Filter readings belonging to current cycle (after latest 20th baseline)
-      let currentCycleReadings = readings;
-      if (activeBaseline) {
-        currentCycleReadings = readings.filter(r => r.timestamp >= activeBaseline.timestamp);
-      }
+      const latestReading = cycleReadings.length > 0 ? cycleReadings[cycleReadings.length - 1].reading : baseVal;
+      const consumed = Math.max(0, Number((latestReading - baseVal).toFixed(2)));
+      const burnRate = consumed / cycle.elapsedDays;
+      const projUnits = Math.round(consumed + burnRate * cycle.remainingDays);
 
-      let totalUnits = 0;
-      let dailyBurn = 0;
-      let projectedUnits = 0;
+      const curBillObj = calculateDetailedBill(consumed);
+      const projBillObj = calculateDetailedBill(projUnits);
 
-      if (currentCycleReadings.length > 0) {
-        const latest = currentCycleReadings[currentCycleReadings.length - 1];
-        if (activeBaseline && latest.val >= activeBaseline.val) {
-          totalUnits = latest.val - activeBaseline.val;
-          const elapsedDays = Math.max(0.5, (latest.timestamp - activeBaseline.timestamp) / (1000 * 60 * 60 * 24));
-          dailyBurn = totalUnits / elapsedDays;
-        } else if (currentCycleReadings.length >= 2) {
-          totalUnits = latest.val - currentCycleReadings[0].val;
-          const elapsedDays = Math.max(0.5, (latest.timestamp - currentCycleReadings[0].timestamp) / (1000 * 60 * 60 * 24));
-          dailyBurn = totalUnits / elapsedDays;
-        }
-        projectedUnits = dailyBurn * 30;
-      }
+      totalConsumed += consumed;
+      totalCurrentBill += curBillObj.total;
+      totalProjUnits += projUnits;
+      totalProjBill += projBillObj.total;
 
-      document.getElementById("unitsUsed").innerText = `${totalUnits.toFixed(1)} u`;
-      document.getElementById("dailyAvg").innerText = `${dailyBurn.toFixed(1)} u/d`;
-      document.getElementById("projectedUnits").innerText = `${projectedUnits.toFixed(0)} u`;
+      const isProtected = projUnits <= 200;
+      const badgeClass = isProtected
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+        : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+      const pct = Math.min(100, Math.round((consumed / 200) * 100));
 
-      // Slab Gauge
-      const gaugePct = Math.min(100, (totalUnits / 300) * 100);
-      const fillEl = document.getElementById("gaugeFill");
-      fillEl.style.width = `${gaugePct}%`;
-      fillEl.style.background = totalUnits > 200 ? "var(--warn)" : "var(--success)";
-      if (totalUnits > 300) fillEl.style.background = "var(--danger)";
-
-      // Expected Bills
-      const currentBill = calculateLescoBill(totalUnits, isProtected);
-      const projBill = calculateLescoBill(projectedUnits, isProtected);
-
-      document.getElementById("billCurrent").innerText = `Rs ${currentBill.total.toLocaleString()}`;
-      document.getElementById("billProjected").innerText = `Rs ${projBill.total.toLocaleString()}`;
-      document.getElementById("billBase").innerText = `Rs ${currentBill.base.toLocaleString()}`;
-      document.getElementById("billFc").innerText = `Rs ${currentBill.fc.toLocaleString()}`;
-      document.getElementById("billTax").innerText = `Rs ${currentBill.tax.toLocaleString()}`;
-      document.getElementById("billGst").innerText = `Rs ${currentBill.gst.toLocaleString()}`;
-
-      // AI Advice
-      runAiAdvisor(totalUnits, dailyBurn, projectedUnits, isProtected);
-
-      // Render Current Timeline (Reversed)
-      const tbody = document.getElementById("historyBody");
-      tbody.innerHTML = "";
-      currentCycleReadings.slice().reverse().forEach((item, revIdx) => {
-        const actualIdx = currentCycleReadings.length - 1 - revIdx;
-        const prev = currentCycleReadings[actualIdx - 1];
-        let diff = "-";
-
-        if (prev) {
-          const delta = item.val - prev.val;
-          diff = delta >= 0 ? `+${delta.toFixed(1)}` : `${delta.toFixed(1)}`;
-        } else if (activeBaseline) {
-          const delta = item.val - activeBaseline.val;
-          diff = `+${delta.toFixed(1)} (from 20th)`;
-        }
-
-        const dateObj = new Date(item.timestamp);
-        const is20th = dateObj.getDate() === 20;
-        const dateStr = dateObj.toLocaleDateString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${dateStr} ${is20th ? '<span class="badge-20th">20th Base</span>' : ''}</td>
-          <td>${item.val}</td>
-          <td style="color:${diff.includes('+') ? '#38bdf8' : 'inherit'}; font-weight:700;">${diff}</td>
-          <td>
-            <div class="actions-cell">
-              <button class="edit-btn" onclick="startEdit(${item.timestamp}, ${item.val})">✎</button>
-              <button class="del-btn" onclick="deleteEntry(${item.timestamp})">✕</button>
+      cardsContainer.innerHTML += `
+        <div class="card p-4 space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-mono text-slate-400">${FULL_IDS[m]}</span>
+              <h3 class="text-base font-bold text-white">Meter ...${m}</h3>
             </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass}">
+              ${isProtected ? 'Protected ≤200' : 'Unprotected >200'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 bg-slate-900/60 p-2.5 rounded-lg text-xs">
+            <div>
+              <span class="text-slate-400 block">20th Baseline</span>
+              <span class="font-semibold text-slate-200">${baseVal.toLocaleString()}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-400 block">Latest Reading</span>
+              <span class="font-semibold text-slate-200">${latestReading.toLocaleString()}</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-semibold">${consumed} kWh used</span>
+              <span class="text-slate-400">${burnRate.toFixed(1)} u/day</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div class="h-full ${isProtected ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-700/80 flex justify-between items-center text-xs">
+            <div>
+              <span class="text-slate-400 block">Projected (20th)</span>
+              <span class="font-bold text-amber-400">${projUnits} kWh</span>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-400 block">Est. Final Bill</span>
+              <span class="font-bold text-white">Rs. ${projBillObj.total.toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      breakdownHtml += `
+        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-700">
+          <div class="flex justify-between font-bold text-white mb-1">
+            <span>Meter ...${m} (${projBillObj.units} kWh — ${projBillObj.tier})</span>
+            <span>Rs. ${projBillObj.total.toLocaleString()}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-0.5 text-slate-400">
+            <span>Energy Cost: Rs. ${Math.round(projBillObj.energy).toLocaleString()}</span>
+            <span>Fixed Charges: Rs. ${projBillObj.fixed.toLocaleString()}</span>
+            <span>F.C. Surcharge: Rs. ${Math.round(projBillObj.fc).toLocaleString()}</span>
+            <span>FPA + QTA: Rs. ${Math.round(projBillObj.fpa).toLocaleString()}</span>
+            <span>Elec. Duty (1.5%): Rs. ${Math.round(projBillObj.duty).toLocaleString()}</span>
+            <span>GST (18%): Rs. ${Math.round(projBillObj.gst).toLocaleString()}</span>
+            <span>PTV + Rent: Rs. ${projBillObj.fees}</span>
+            <span>Income Tax: Rs. ${Math.round(projBillObj.wht).toLocaleString()}</span>
+          </div>
+        </div>
+      `;
+    });
+
+    document.getElementById('kpiTotalUnits').innerHTML = `${totalConsumed.toFixed(1)} <span class="text-sm font-normal text-slate-400">kWh</span>`;
+    document.getElementById('kpiDaysInfo').textContent = `${Math.floor(cycle.elapsedDays)} of ${cycle.totalDays} days elapsed`;
+    document.getElementById('kpiCurrentBill').textContent = `Rs. ${totalCurrentBill.toLocaleString()}`;
+    document.getElementById('kpiProjUnits').innerHTML = `${totalProjUnits} <span class="text-sm font-normal text-slate-400">kWh</span>`;
+    document.getElementById('kpiBurnRate').textContent = `${(totalConsumed / cycle.elapsedDays).toFixed(1)} units/day combined`;
+    document.getElementById('kpiProjBill').textContent = `Rs. ${totalProjBill.toLocaleString()}`;
+    document.getElementById('breakdownContent').innerHTML = breakdownHtml;
+
+    // Render Monthly Closing Units History Table
+    const histBody = document.getElementById('historyTableBody');
+    if (state.history.length === 0) {
+      histBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">No closed months archived yet. When a reading crosses the 20th, the previous cycle closes here automatically.</td></tr>`;
+    } else {
+      histBody.innerHTML = state.history.map(h => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 pr-3 font-medium text-slate-200">${h.cycleLabel}</td>
+          <td class="py-2.5 px-3 text-slate-300">Meter ...${h.meter}</td>
+          <td class="py-2.5 px-3 text-right text-slate-400">${Number(h.startReading).toLocaleString()}</td>
+          <td class="py-2.5 px-3 text-right text-slate-300">${Number(h.closingReading).toLocaleString()}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-blue-400">${Number(h.closingUnits).toLocaleString()} kWh</td>
+          <td class="py-2.5 pl-3 text-right font-semibold text-emerald-400">Rs. ${Number(h.estimatedBill).toLocaleString()}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Render Recent Readings Table
+    const filterM = document.getElementById('filterMeterSelect').value;
+    const filteredReadings = state.readings
+      .filter(r => filterM === 'ALL' || r.meter === filterM)
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 30);
+
+    const readBody = document.getElementById('readingsTableBody');
+    readBody.innerHTML = filteredReadings.map(r => {
+      const dtStr = new Date(r.timestamp).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const base = Number(state.baselines[r.meter]?.value || 0);
+      const diff = (r.reading - base).toFixed(1);
+      return `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2 pr-3 text-slate-300 text-xs">${dtStr}</td>
+          <td class="py-2 px-3 font-semibold text-slate-200">...${r.meter}</td>
+          <td class="py-2 px-3 text-right font-mono text-white">${r.reading}</td>
+          <td class="py-2 px-3 text-right text-xs ${diff >= 0 ? 'text-emerald-400' : 'text-slate-400'}">${diff >= 0 ? '+' + diff : diff}</td>
+          <td class="py-2 pl-3 text-right">
+            <button onclick="deleteReading('${r.meter}', ${r.timestamp})" class="text-xs text-rose-400 hover:underline">Delete</button>
           </td>
-        `;
-        tbody.appendChild(tr);
-      });
+        </tr>
+      `;
+    }).join('');
+  }
 
-      // Render Monthly Archives
-      renderArchives(baselines, readings, isProtected);
+  function switchBottomTab(tab) {
+    const isHist = tab === 'history';
+    document.getElementById('historyPanel').classList.toggle('hidden', !isHist);
+    document.getElementById('readingsPanel').classList.toggle('hidden', isHist);
+    document.getElementById('tabHistoryBtn').className = `flex-1 py-3 text-sm font-semibold ${isHist ? 'tab-active' : 'tab-inactive'}`;
+    document.getElementById('tabReadingsBtn').className = `flex-1 py-3 text-sm font-semibold ${!isHist ? 'tab-active' : 'tab-inactive'}`;
+  }
+
+  function toggleModal(id) {
+    const el = document.getElementById(id);
+    if (el.classList.contains('hidden')) {
+      if (id === 'settingsModal') {
+        document.getElementById('cfgScriptUrl').value = state.scriptUrl;
+        document.getElementById('cfgFpaRate').value = state.fpaRate;
+        document.getElementById('cfgIsFiler').value = String(state.isFiler);
+        METER_IDS.forEach(m => {
+          document.getElementById(`base${m}`).value = state.baselines[m]?.value ?? 0;
+        });
+      }
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    } else {
+      el.classList.add('hidden');
+      el.classList.remove('flex');
     }
+  }
 
-    function renderArchives(baselines, readings, isProtected) {
-      const tbody = document.getElementById("archiveBody");
-      tbody.innerHTML = "";
-      if (baselines.length < 2) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-dim);">Historical cycles will catalog here automatically as 20th baselines accumulate.</td></tr>`;
-        return;
-      }
-
-      for (let i = baselines.length - 1; i >= 1; i--) {
-        const endBase = baselines[i];
-        const startBase = baselines[i - 1];
-        const cycleUnits = Math.max(0, endBase.val - startBase.val);
-        const b = calculateLescoBill(cycleUnits, isProtected);
-        const slabTag = cycleUnits <= 200 ? "Protected (<200)" : "Unprotected (>200)";
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${startBase.dateKey} to ${endBase.dateKey}</td>
-          <td style="font-weight:700;">${cycleUnits.toFixed(0)} u</td>
-          <td style="color:${cycleUnits <= 200 ? 'var(--success)' : 'var(--warn)'}">${slabTag}</td>
-          <td style="font-weight:700;">Rs ${b.total.toLocaleString()}</td>
-        `;
-        tbody.appendChild(tr);
-      }
-    }
-
-    function runAiAdvisor(total, daily, proj, isProtected) {
-      const el = document.getElementById("aiAdvice");
-      if (total <= 0) {
-        el.innerHTML = "Log units after the 20th to generate burn pace heuristics.";
-        return;
-      }
-
-      let insight = "";
-      if (isProtected) {
-        if (proj > 200) {
-          const headroom = Math.max(0, 200 - total);
-          const safeDaily = (headroom / 15).toFixed(1);
-          insight = `🚨 <strong>Subsidized Status at Risk:</strong> Meter 602 is on track for <strong>${proj.toFixed(0)} units</strong>. To preserve subsidized slab rates for the next 6 months, restrict load to <strong>≤ ${safeDaily} units/day</strong>.`;
-        } else {
-          insight = `🛡️ <strong>Optimal Protected Velocity:</strong> Pacing steadily at <strong>${daily.toFixed(1)} u/d</strong> (projected <strong>${proj.toFixed(0)} units</strong>). Subsidized tariff intact.`;
-        }
-      } else {
-        if (proj <= 200) {
-          insight = `🎯 <strong>Protected Recovery Cycle Active:</strong> Meter ${activeMeter} is currently below 200 units (projected <strong>${proj.toFixed(0)} units</strong>). Keeping this meter below 200 units for consecutive cycles will qualify it for NEPRA protected tariff reinstatement!`;
-        } else if (proj > 300) {
-          insight = `⚠️ <strong>Tier 3 Slab Warning:</strong> Burn rate of <strong>${daily.toFixed(1)} u/d</strong> will cross 300 units (triggering Rs 39.15/u base tariff). Reducing load by ~1.5 units/day keeps you within Tier 2.`;
-        } else {
-          insight = `📊 <strong>Standard Consumption:</strong> Burn pace is steady at <strong>${daily.toFixed(1)} u/d</strong> (projected <strong>${proj.toFixed(0)} units</strong> within the 201–300 bracket).`;
-        }
-      }
-      el.innerHTML = insight;
-    }
-
-    initDate();
-    fetchCloudData();
-  </script>
+  // Init
+  setNowInput();
+  renderAll();
+  syncWithCloud();
+</script>
 </body>
 </html>
